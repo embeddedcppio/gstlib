@@ -27,6 +27,12 @@ public:
     using value_type = GstBin;
   
 };
+template <> struct GstItemDataType<GST_ITEM_PIPELINE_TYPE>
+{
+public:
+    using value_type = GstPipeline;
+  
+};
 
 template <GstItemType T> class  GstItemBase
 {
@@ -37,13 +43,13 @@ public:
     ~GstItemBase()
     {
         if( item != nullptr )
-	{
-	    gst_object_unref(GST_OBJECT(item));
-	}
+	    {
+	        gst_object_unref(GST_OBJECT(item));
+	    }
     }
     GstElement * get( void ) const noexcept
     {
-	return item;
+	    return item;
     }
     GstElement * get( void ) noexcept
     {
@@ -51,7 +57,7 @@ public:
     }
     bool valid() const 
     {
-	return (item != nullptr);
+	    return (item != nullptr);
     }
     GstItemBase( const GstItemBase&) = delete;
     GstItemBase& operator=(const GstItemBase&) = delete;
@@ -62,15 +68,15 @@ public:
     GstItemBase& operator=(GstItemBase&& other) noexcept
     {
         if( this != &other )
-	{
-	    if( item != nullptr )
 	    {
-	        gst_object_unref(GST_OBJECT(item));
-	    }
-	    item       = other.item;
-	    other.item = nullptr;
+	        if( item != nullptr )
+	        {
+	            gst_object_unref(GST_OBJECT(item));
+	        }
+	        item       = other.item;
+	        other.item = nullptr;
         }
-	return *this;
+	    return *this;
     } 
 };
 
@@ -86,7 +92,7 @@ template <typename T> struct GstProperty
     T value;
     void apply(GObject * obj) const
     {
-	g_object_set( obj, name, value, nullptr );
+	    g_object_set( obj, name, value, nullptr );
     }
 };
 
@@ -109,10 +115,10 @@ public:
     {
 	if( this->item == nullptr )
 	{	
-            this->item = GstElementSetup<T>::create(name);
+        this->item = GstElementSetup<T>::create(name);
 	    if( this->item == nullptr )
 	    {
-                throw std::runtime_error("Failed to create gstItem");
+            throw std::runtime_error("Failed to create gstItem");
 	    }
 	    else
 	    {
@@ -131,21 +137,21 @@ template <> class GstItem<GST_ITEM_BIN_TYPE>:public GstItemBase<GST_ITEM_BIN_TYP
 public:
     void create( const std::string& name )
     {
-	if( this->item == nullptr )
-	{
-	    this->item = reinterpret_cast<GstBin *>( gst_bin_new(name.c_str()) );
-	    if( this->item == nullptr )
-	    {
-		throw std::runtime_error( "Bin not created" );
-	    }
-	    else
-	    {
-	    }
+        if( this->item == nullptr )
+        {
+            this->item = reinterpret_cast<GstBin *>( gst_bin_new(name.c_str()) );
+            if( this->item == nullptr )
+            {
+                throw std::runtime_error( "Bin not created" );
+            }
+            else
+            {
+            }
 
-	}
-	else
-	{
-	}
+        }
+        else
+        {
+        }
     }
 
     template <GstItemType... T> void add_items( GstItem<T>... args )
@@ -165,7 +171,7 @@ public:
 	    {
 	        throw std::runtime_error("pipeline not created");
 	    }
-            else
+        else
 	    {
 
 	    }
@@ -176,7 +182,7 @@ public:
     }
     template <GstItemType... T> void add_items( GstItem<T>... args)
     {
-	gst_bin_add_many( GST_BIN(this->item), args.item..., NULL );
+	    gst_bin_add_many( GST_BIN(this->item), args.item..., NULL );
     }
 };
 #endif
